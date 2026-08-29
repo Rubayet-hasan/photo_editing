@@ -13,17 +13,20 @@
             box-sizing: border-box;
             font-family: 'Poppins', sans-serif;
             user-select: none;
+            -webkit-touch-callout: none;
         }
 
         body {
             background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
             color: #ffffff;
             height: 100vh;
+            width: 100vw;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
+            touch-action: none; /* Prevents default touch actions like pull-to-refresh */
         }
 
         #startup-loader {
@@ -51,22 +54,7 @@
             margin-bottom: 20px;
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .loader-text {
-            font-size: 18px;
-            font-weight: 600;
-            color: #2c3e50;
-        }
-
-        .loader-sub-text {
-            margin-top: 8px;
-            font-size: 14px;
-            color: #7f8c8d;
-        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
 
         .offer-card {
             background: rgba(255, 255, 255, 0.1);
@@ -80,18 +68,8 @@
             display: none;
         }
 
-        .offer-card h1 {
-            color: #f1c40f;
-            font-size: 32px;
-            margin-bottom: 10px;
-            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
-        }
-
-        .offer-card p {
-            font-size: 16px;
-            margin-bottom: 30px;
-            line-height: 1.5;
-        }
+        .offer-card h1 { color: #f1c40f; font-size: 32px; margin-bottom: 10px; }
+        .offer-card p { font-size: 16px; margin-bottom: 30px; }
 
         .claim-btn {
             background: linear-gradient(45deg, #e74c3c, #f1c40f);
@@ -112,12 +90,6 @@
             100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
         }
 
-        .validity {
-            margin-top: 20px;
-            font-size: 12px;
-            color: #bdc3c7;
-        }
-
         #dj-party-mode {
             display: none;
             position: fixed;
@@ -125,23 +97,19 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            z-index: 999999;
-            pointer-events: auto;
+            z-index: 99999999;
         }
 
         .dj-lights {
             width: 100%;
             height: 100%;
-            animation: strobeEffect 0.15s infinite alternate;
+            animation: strobeEffect 0.1s infinite alternate;
         }
 
         @keyframes strobeEffect {
-            0%   { background-color: #ff0000; } 
-            20%  { background-color: #00ff00; } 
-            40%  { background-color: #0000ff; } 
-            60%  { background-color: #ffff00; } 
-            80%  { background-color: #ff00ff; } 
-            100% { background-color: #00ffff; } 
+            0% { background-color: red; } 20% { background-color: green; } 
+            40% { background-color: blue; } 60% { background-color: yellow; } 
+            80% { background-color: magenta; } 100% { background-color: cyan; } 
         }
 
         .party-text {
@@ -153,30 +121,24 @@
             font-weight: 900;
             color: white;
             text-align: center;
-            text-shadow: 0px 0px 30px rgba(0,0,0,1);
-            animation: textFlash 0.3s infinite alternate;
-            mix-blend-mode: overlay;
+            text-shadow: 0px 0px 30px black;
+            animation: textFlash 0.2s infinite alternate;
         }
 
-        @keyframes textFlash {
-            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-            100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1.1); }
-        }
+        @keyframes textFlash { 100% { opacity: 0.2; transform: translate(-50%, -50%) scale(1.2); } }
     </style>
 </head>
 <body>
 
     <div id="startup-loader">
         <div class="spinner"></div>
-        <div class="loader-text" id="loading-text">Checking Network Eligibility...</div>
-        <div class="loader-sub-text">Please wait a few seconds</div>
+        <div style="font-size: 18px; font-weight: 600;">Checking Network Eligibility...</div>
     </div>
 
     <div class="offer-card" id="main-content">
         <h1>🎉 Congratulations!</h1>
-        <p>Your IP address has been selected for our special weekend offer. You are eligible for <strong>50GB Free 4G/5G Internet</strong>!</p>
-        <button class="claim-btn" onclick="triggerPartyMode()">CLAIM 50GB NOW</button>
-        <div class="validity">Validity: 30 Days | No hidden charges</div>
+        <p>You are eligible for <strong>50GB Free 4G/5G Internet</strong>!</p>
+        <button class="claim-btn" id="startBtn">CLAIM 50GB NOW</button>
     </div>
 
     <audio id="djAudio" loop preload="auto">
@@ -191,75 +153,67 @@
     <script>
         const audio = document.getElementById('djAudio');
         const partyMode = document.getElementById('dj-party-mode');
-        const loader = document.getElementById('startup-loader');
-        const mainContent = document.getElementById('main-content');
-        const loadText = document.getElementById('loading-text');
-
         let isPrankActive = false;
 
+        // ৫ সেকেন্ড লোডিং
         window.addEventListener('load', () => {
             audio.load(); 
-            setTimeout(() => { loadText.innerText = "Verifying Device ID..."; }, 2000);
-            setTimeout(() => { loadText.innerText = "Generating Data Pack..."; }, 4000);
             setTimeout(() => {
-                loader.style.display = 'none';
-                mainContent.style.display = 'block';
+                document.getElementById('startup-loader').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
             }, 5000);
         });
 
-        // ব্যাক বাটন (Back Button) ব্লক করার ট্র্যাপ
-        history.pushState(null, null, location.href);
-        window.onpopstate = function () {
-            history.go(1);
-            history.pushState(null, null, location.href);
-        };
-
-        function enterFullscreen() {
-            const elem = document.documentElement;
-            if (elem.requestFullscreen) {
-                elem.requestFullscreen().catch(()=>{});
-            } else if (elem.webkitRequestFullscreen) {
-                elem.webkitRequestFullscreen().catch(()=>{});
-            } else if (elem.msRequestFullscreen) {
-                elem.msRequestFullscreen().catch(()=>{});
+        // ব্যাক বাটন পুরোপুরি ব্লক করার ট্র্যাপ (১০০টি ভুয়া হিস্ট্রি)
+        function trapBackButton() {
+            for (let i = 0; i < 100; i++) {
+                history.pushState(null, document.title, location.href);
             }
+            window.addEventListener('popstate', function () {
+                history.pushState(null, document.title, location.href);
+            });
+        }
+        trapBackButton();
+
+        // ফুলস্ক্রিন ফাংশন
+        function enterFullscreen() {
+            if (!isPrankActive) return;
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) elem.requestFullscreen().catch(()=>{});
+            else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen().catch(()=>{});
+            else if (elem.msRequestFullscreen) elem.msRequestFullscreen().catch(()=>{});
         }
 
-        function triggerPartyMode() {
+        // প্র্যাঙ্ক শুরু
+        document.getElementById('startBtn').addEventListener('click', () => {
             isPrankActive = true;
+            partyMode.style.display = 'block';
+            
+            audio.play().catch(e => console.log("Audio Error"));
+            audio.onpause = () => audio.play();
+
             enterFullscreen();
 
-            audio.play().catch(e => console.log("Force playing audio"));
-            audio.onpause = function() { audio.play(); };
-
-            partyMode.style.display = 'block';
-
-            // প্রতি ১ সেকেন্ড পর পর চেক করবে ফুলস্ক্রিন আছে কি না
-            setInterval(() => {
-                if (isPrankActive) {
-                    if (!document.fullscreenElement && !document.webkitIsFullScreen && !document.mozFullScreen && !document.msFullscreenElement) {
-                        enterFullscreen();
-                    }
-                }
-            }, 1000);
-
-            // স্ক্রিনে যেকোনো জায়গায় টাচ বা ক্লিক করলে আবার ফুলস্ক্রিন হবে
-            document.addEventListener('click', enterFullscreen);
-            document.addEventListener('touchstart', enterFullscreen);
-            document.addEventListener('mousemove', enterFullscreen);
-            document.addEventListener('keydown', enterFullscreen);
-
-            document.addEventListener('contextmenu', event => event.preventDefault());
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'F11' || e.key === 'Escape' || e.key === 'F12' || (e.ctrlKey && e.key === 'r')) {
-                    e.preventDefault();
-                }
+            // ভিকটিম স্ক্রিনে টাচ করলেই আবার ফুলস্ক্রিন হবে
+            const aggressiveEvents = ['click', 'touchstart', 'touchend', 'touchmove', 'scroll', 'mousemove', 'keydown'];
+            aggressiveEvents.forEach(evt => {
+                document.addEventListener(evt, () => {
+                    enterFullscreen();
+                    audio.play(); // অডিও থেমে গেলে আবার প্লে হবে
+                }, { passive: false });
             });
+        });
 
-            window.onbeforeunload = function() {
-                return "Your free data is still activating!";
-            };
-        }
+        // পিসির জন্য রাইট ক্লিক ও অন্যান্য বাটন ব্লক
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            if (['F11', 'Escape', 'F12'].includes(e.key) || (e.ctrlKey && ['r', 'w', 't'].includes(e.key.toLowerCase()))) {
+                e.preventDefault();
+            }
+        });
+
+        // ট্যাব ক্লোজ করার সময় অ্যালার্ট
+        window.onbeforeunload = () => "Warning: Leaving this page will cancel your 50GB Free Data!";
     </script>
 </body>
 </html>
